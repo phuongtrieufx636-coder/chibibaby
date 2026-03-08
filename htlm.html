@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Game Trang Điểm Chibi</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(180deg, #ffe6f2, #fff8fc);
+      color: #5b3b4a;
+    }
+    .wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+      color: #ff4f9a;
+      margin-bottom: 8px;
+    }
+    .sub {
+      text-align: center;
+      margin-bottom: 20px;
+      font-size: 18px;
+    }
+    .game {
+      display: grid;
+      grid-template-columns: 320px 1fr 280px;
+      gap: 18px;
+    }
+    .panel, .stage, .info {
+      background: #ffffffcc;
+      border: 3px solid #ffd0e4;
+      border-radius: 24px;
+      box-shadow: 0 10px 25px rgba(255, 105, 180, 0.15);
+      padding: 16px;
+    }
+    .panel h2, .info h2 {
+      margin-top: 0;
+      color: #ff5aa5;
+      font-size: 24px;
+    }
+    .tool-group {
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 2px dashed #ffd6e8;
+    }
+    .tool-group:last-child {
+      border-bottom: none;
+    }
+    .tool-group h3 {
+      margin: 0 0 10px;
+      font-size: 18px;
+    }
+    .options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .btn, .color-btn, .action-btn {
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn:hover, .color-btn:hover, .action-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(0,0,0,0.12);
+    }
+    .btn {
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: #fff0f7;
+      color: #7a405a;
+      font-weight: 700;
+      border: 2px solid #ffc3dc;
+      min-width: 84px;
+    }
+    .btn.active {
+      background: #ff77b5;
+      color: white;
+      border-color: #ff77b5;
+    }
+    .color-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 3px solid white;
+      outline: 2px solid #ffd0e4;
+    }
+    .stage {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 700px;
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at top, #fff7fb 0%, #ffe7f2 52%, #ffd3e7 100%);
+    }
+    .avatar {
+      position: relative;
+      width: 340px;
+      height: 620px;
+    }
+    .head {
+      position: absolute;
+      top: 70px;
+      left: 70px;
+      width: 200px;
+      height: 185px;
+      background: #ffd8c2;
+      border: 4px solid #8c6170;
+      border-radius: 47% 47% 45% 45%;
+      z-index: 5;
+    }
+    .hair-back, .hair-front {
+      position: absolute;
+      left: 55px;
+      width: 230px;
+      background: #5c3a2b;
+      border: 4px solid #43261d;
+      z-index: 4;
+    }
+    .hair-back {
+      top: 45px;
+      height: 255px;
+      border-radius: 48% 48% 40% 40%;
+    }
+    .hair-front {
+      top: 38px;
+      height: 100px;
+      border-radius: 50% 50% 18px 18px;
+      z-index: 7;
+      clip-path: polygon(0 0,100% 0,100% 72%,82% 95%,63% 66%,50% 98%,34% 65%,18% 92%,0 72%);
+    }
+    .eye {
+      position: absolute;
+      top: 130px;
+      width: 34px;
+      height: 45px;
+      background: white;
+      border: 3px solid #6f4c59;
+      border-radius: 50%;
+      z-index: 8;
+      overflow: hidden;
+    }
+    .eye.left { left: 110px; }
+    .eye.right { right: 110px; }
+    .iris {
+      position: absolute;
+      width: 18px;
+      height: 24px;
+      left: 7px;
+      top: 12px;
+      background: #3ea2ff;
+      border-radius: 50%;
+    }
+    .shine {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      background: white;
+      border-radius: 50%;
+      top: 3px;
+      left: 4px;
+    }
+    .brow {
+      position: absolute;
+      top: 115px;
+      width: 40px;
+      height: 8px;
+      background: #5a3729;
+      border-radius: 10px;
+      z-index: 8;
+    }
+    .brow.left { left: 106px; transform: rotate(-8deg); }
+    .brow.right { right: 106px; transform: rotate(8deg); }
+    .blush {
+      position: absolute;
+      top: 168px;
+      width: 34px;
+      height: 18px;
+      background: rgba(255, 120, 170, 0.35);
+      border-radius: 50%;
+      z-index: 8;
+      filter: blur(1px);
+    }
+    .blush.left { left: 84px; }
+    .blush.right { right: 84px; }
+    .mouth {
+      position: absolute;
+      left: 134px;
+      top: 193px;
+      width: 32px;
+      height: 16px;
+      border-bottom: 4px solid #d85c84;
+      border-radius: 0 0 20px 20px;
+      z-index: 9;
+    }
+    .body {
+      position: absolute;
+      top: 240px;
+      left: 95px;
+      width: 150px;
+      height: 220px;
+      background: #f8d8e8;
+      border: 4px solid #8c6170;
+      border-radius: 28px;
+      z-index: 2;
+    }
+    .dress {
+      position: absolute;
+      top: 290px;
+      left: 72px;
+      width: 196px;
+      height: 205px;
+      background: #ff8fc2;
+      border: 4px solid #8c6170;
+      clip-path: polygon(20% 0, 80% 0, 100% 100%, 0 100%);
+      border-radius: 24px;
+      z-index: 3;
+    }
+    .collar {
+      position: absolute;
+      top: 294px;
+      left: 128px;
+      width: 84px;
+      height: 36px;
+      background: #fff;
+      border-radius: 0 0 22px 22px;
+      z-index: 4;
+    }
+    .arm {
+      position: absolute;
+      top: 290px;
+      width: 42px;
+      height: 150px;
+      background: #ffd8c2;
+      border: 4px solid #8c6170;
+      border-radius: 22px;
+      z-index: 1;
+    }
+    .arm.left { left: 62px; transform: rotate(10deg); }
+    .arm.right { right: 62px; transform: rotate(-10deg); }
+    .leg {
+      position: absolute;
+      top: 488px;
+      width: 42px;
+      height: 105px;
+      background: #ffd8c2;
+      border: 4px solid #8c6170;
+      border-radius: 20px;
+      z-index: 1;
+    }
+    .leg.left { left: 125px; }
+    .leg.right { right: 125px; }
+    .shoe {
+      position: absolute;
+      top: 575px;
+      width: 64px;
+      height: 28px;
+      background: #ff69aa;
+      border: 4px solid #8c6170;
+      border-radius: 20px;
+      z-index: 1;
+    }
+    .shoe.left { left: 102px; }
+    .shoe.right { right: 102px; }
+    .accessory {
+      position: absolute;
+      z-index: 10;
+      display: none;
+    }
+    .bow {
+      top: 38px;
+      left: 123px;
+      width: 95px;
+      height: 50px;
+    }
+    .bow::before, .bow::after, .bow span {
+      content: "";
+      position: absolute;
+      background: #ff649e;
+      border: 3px solid #8c6170;
+    }
+    .bow::before {
+      width: 38px; height: 30px; left: 0; top: 10px;
+      border-radius: 50% 20% 50% 20%; transform: rotate(-12deg);
+    }
+    .bow::after {
+      width: 38px; height: 30px; right: 0; top: 10px;
+      border-radius: 20% 50% 20% 50%; transform: rotate(12deg);
+    }
+    .bow span {
+      width: 24px; height: 24px; left: 35px; top: 14px; border-radius: 50%;
+    }
+    .crown {
+      top: 22px;
+      left: 120px;
+      width: 100px;
+      height: 48px;
+      background: #ffd95e;
+      border: 3px solid #8c6170;
+      clip-path: polygon(0 100%, 0 55%, 17% 55%, 28% 0, 45% 55%, 55% 18%, 70% 55%, 82% 0, 100% 55%, 100% 100%);
+    }
+    .glasses {
+      top: 138px;
+      left: 90px;
+      width: 160px;
+      height: 44px;
+    }
+    .glasses::before, .glasses::after, .glasses span {
+      content: "";
+      position: absolute;
+      border: 4px solid #7b5d91;
+      border-radius: 50%;
+    }
+    .glasses::before { left: 0; width: 58px; height: 40px; }
+    .glasses::after { right: 0; width: 58px; height: 40px; }
+    .glasses span { left: 58px; top: 16px; width: 44px; height: 0; border-width: 3px 0 0 0; border-radius: 0; }
+    .sparkles {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .sparkles i {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      background: rgba(255,255,255,0.8);
+      clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
+      animation: twinkle 3s infinite ease-in-out;
+    }
+    @keyframes twinkle {
+      0%, 100% { transform: scale(0.8) rotate(0); opacity: 0.4; }
+      50% { transform: scale(1.3) rotate(45deg); opacity: 1; }
+    }
+    .sparkles i:nth-child(1) { top: 80px; left: 30px; }
+    .sparkles i:nth-child(2) { top: 170px; right: 40px; animation-delay: 0.7s; }
+    .sparkles i:nth-child(3) { bottom: 150px; left: 50px; animation-delay: 1.2s; }
+    .sparkles i:nth-child(4) { bottom: 80px; right: 70px; animation-delay: 1.8s; }
+    .info p {
+      font-size: 17px;
+      line-height: 1.5;
+    }
+    .score-box {
+      background: #fff3f8;
+      border: 2px dashed #ffb7d5;
+      border-radius: 18px;
+      padding: 14px;
+      margin: 14px 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .action-btn {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 16px;
+      margin-bottom: 10px;
+      font-size: 17px;
+      font-weight: 700;
+      background: linear-gradient(90deg, #ff81bb, #ffb4d4);
+      color: #fff;
+    }
+    .message {
+      background: #fff8cc;
+      border: 2px solid #ffe27a;
+      border-radius: 16px;
+      padding: 12px;
+      min-height: 84px;
+      font-size: 17px;
+      line-height: 1.45;
+    }
+    .footer-note {
+      text-align: center;
+      margin-top: 16px;
+      color: #94667a;
+      font-weight: 700;
+    }
+    @media (max-width: 1000px) {
+      .game { grid-template-columns: 1fr; }
+      .stage { min-height: 620px; }
+      .avatar { transform: scale(0.92); }
+    }
+    @media (max-width: 600px) {
+      h1 { font-size: 28px; }
+      .sub { font-size: 16px; }
+      .avatar { transform: scale(0.78); }
+      .stage { min-height: 530px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>🌸 Game Trang Điểm Chibi 🌸</h1>
+    <div class="sub">Bé hãy chọn tóc, váy, son môi và phụ kiện để làm đẹp cho nhân vật chibi nhé!</div>
+
+    <div class="game">
+      <div class="panel">
+        <h2>🎨 Tủ Đồ Làm Đẹp</h2>
+
+        <div class="tool-group">
+          <h3>Kiểu tóc</h3>
+          <div class="options" id="hairStyleOptions">
+            <button class="btn active" data-hair-style="short">Ngắn</button>
+            <button class="btn" data-hair-style="long">Dài</button>
+            <button class="btn" data-hair-style="bangs">Mái ngố</button>
+          </div>
+        </div>
+
+        <div class="tool-group">
+          <h3>Màu tóc</h3>
+          <div class="options" id="hairColorOptions">
+            <button class="color-btn" style="background:#5c3a2b" data-hair-color="#5c3a2b"></button>
+            <button class="color-btn" style="background:#f4b183" data-hair-color="#f4b183"></button>
+            <button class="color-btn" style="background:#2f2a68" data-hair-color="#2f2a68"></button>
+            <button class="color-btn" style="background:#ff72a8" data-hair-color="#ff72a8"></button>
+          </div>
+        </div>
+
+        <div class="tool-group">
+          <h3>Màu váy</h3>
+          <div class="options" id="dressColorOptions">
+            <button class="color-btn" style="background:#ff8fc2" data-dress-color="#ff8fc2"></button>
+            <button class="color-btn" style="background:#8fd3ff" data-dress-color="#8fd3ff"></button>
+            <button class="color-btn" style="background:#c9a0ff" data-dress-color="#c9a0ff"></button>
+            <button class="color-btn" style="background:#ffe27a" data-dress-color="#ffe27a"></button>
+          </div>
+        </div>
+
+        <div class="tool-group">
+          <h3>Son môi</h3>
+          <div class="options" id="lipColorOptions">
+            <button class="color-btn" style="background:#ff7aa5" data-lip-color="#ff7aa5"></button>
+            <button class="color-btn" style="background:#ff4d6d" data-lip-color="#ff4d6d"></button>
+            <button class="color-btn" style="background:#c94f7c" data-lip-color="#c94f7c"></button>
+            <button class="color-btn" style="background:#ff9eb8" data-lip-color="#ff9eb8"></button>
+          </div>
+        </div>
+
+        <div class="tool-group">
+          <h3>Phụ kiện</h3>
+          <div class="options" id="accOptions">
+            <button class="btn active" data-acc="none">Không</button>
+            <button class="btn" data-acc="bow">Nơ</button>
+            <button class="btn" data-acc="crown">Vương miện</button>
+            <button class="btn" data-acc="glasses">Kính</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage">
+        <div class="sparkles">
+          <i></i><i></i><i></i><i></i>
+        </div>
+
+        <div class="avatar">
+          <div class="hair-back" id="hairBack"></div>
+          <div class="head"></div>
+          <div class="hair-front" id="hairFront"></div>
+
+          <div class="brow left"></div>
+          <div class="brow right"></div>
+
+          <div class="eye left"><div class="iris" id="irisLeft"><div class="shine"></div></div></div>
+          <div class="eye right"><div class="iris" id="irisRight"><div class="shine"></div></div></div>
+
+          <div class="blush left"></div>
+          <div class="blush right"></div>
+          <div class="mouth" id="mouth"></div>
+
+          <div class="accessory bow" id="bow"><span></span></div>
+          <div class="accessory crown" id="crown"></div>
+          <div class="accessory glasses" id="glasses"><span></span></div>
+
+          <div class="arm left"></div>
+          <div class="arm right"></div>
+          <div class="body"></div>
+          <div class="dress" id="dress"></div>
+          <div class="collar"></div>
+          <div class="leg left"></div>
+          <div class="leg right"></div>
+          <div class="shoe left" id="shoeLeft"></div>
+          <div class="shoe right" id="shoeRight"></div>
+        </div>
+      </div>
+
+      <div class="info">
+        <h2>⭐ Góc Bé Yêu</h2>
+        <p>Hãy thử phối thật nhiều kiểu để tạo ra cô bé chibi dễ thương nhất nhé.</p>
+
+        <div class="score-box">Điểm sáng tạo: <span id="score">0</span>/100</div>
+
+        <button class="action-btn" id="randomBtn">🎁 Phối đồ ngẫu nhiên</button>
+        <button class="action-btn" id="resetBtn">🔄 Làm lại từ đầu</button>
+
+        <div class="message" id="message">
+          Bé vừa bắt đầu trò chơi. Hãy chọn một kiểu tóc thật xinh nào!
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-note">Phù hợp cho trẻ em • Màu sắc dễ thương • Chơi trực tiếp trên trình duyệt</div>
+  </div>
+
+  <script>
+    const hairBack = document.getElementById('hairBack');
+    const hairFront = document.getElementById('hairFront');
+    const dress = document.getElementById('dress');
+    const mouth = document.getElementById('mouth');
+    const shoeLeft = document.getElementById('shoeLeft');
+    const shoeRight = document.getElementById('shoeRight');
+    const bow = document.getElementById('bow');
+    const crown = document.getElementById('crown');
+    const glasses = document.getElementById('glasses');
+    const scoreEl = document.getElementById('score');
+    const messageEl = document.getElementById('message');
+
+    const state = {
+      hairStyle: 'short',
+      hairColor: '#5c3a2b',
+      dressColor: '#ff8fc2',
+      lipColor: '#ff7aa5',
+      accessory: 'none'
+    };
+
+    function updateHairStyle(style) {
+      state.hairStyle = style;
+      if (style === 'short') {
+        hairBack.style.height = '205px';
+        hairBack.style.top = '55px';
+        hairBack.style.borderRadius = '48% 48% 36% 36%';
+        hairFront.style.clipPath = 'polygon(0 0,100% 0,100% 70%,78% 90%,60% 62%,50% 92%,38% 62%,20% 88%,0 70%)';
+      } else if (style === 'long') {
+        hairBack.style.height = '320px';
+        hairBack.style.top = '38px';
+        hairBack.style.borderRadius = '48% 48% 32% 32%';
+        hairFront.style.clipPath = 'polygon(0 0,100% 0,100% 72%,84% 94%,67% 66%,50% 100%,31% 66%,16% 94%,0 72%)';
+      } else {
+        hairBack.style.height = '255px';
+        hairBack.style.top = '45px';
+        hairBack.style.borderRadius = '48% 48% 40% 40%';
+        hairFront.style.clipPath = 'polygon(0 0,100% 0,100% 78%,89% 78%,80% 100%,68% 78%,57% 100%,45% 78%,33% 100%,22% 78%,10% 100%,0 78%)';
+      }
+      updateScore();
+    }
+
+    function updateHairColor(color) {
+      state.hairColor = color;
+      hairBack.style.background = color;
+      hairFront.style.background = color;
+      updateScore();
+    }
+
+    function updateDressColor(color) {
+      state.dressColor = color;
+      dress.style.background = color;
+      shoeLeft.style.background = color;
+      shoeRight.style.background = color;
+      updateScore();
+    }
+
+    function updateLipColor(color) {
+      state.lipColor = color;
+      mouth.style.borderBottomColor = color;
+      updateScore();
+    }
+
+    function updateAccessory(acc) {
+      state.accessory = acc;
+      bow.style.display = acc === 'bow' ? 'block' : 'none';
+      crown.style.display = acc === 'crown' ? 'block' : 'none';
+      glasses.style.display = acc === 'glasses' ? 'block' : 'none';
+      updateScore();
+    }
+
+    function updateScore() {
+      let score = 40;
+      if (state.hairStyle !== 'short') score += 15;
+      if (state.hairColor !== '#5c3a2b') score += 15;
+      if (state.dressColor !== '#ff8fc2') score += 15;
+      if (state.lipColor !== '#ff7aa5') score += 5;
+      if (state.accessory !== 'none') score += 10;
+      scoreEl.textContent = Math.min(score, 100);
+
+      if (score >= 90) {
+        messageEl.textContent = 'Wow! Bé đã tạo ra một nàng chibi siêu lung linh và rất sáng tạo!';
+      } else if (score >= 70) {
+        messageEl.textContent = 'Đẹp quá! Chibi của bé đang rất đáng yêu rồi đó!';
+      } else {
+        messageEl.textContent = 'Bé thử thêm phụ kiện hoặc đổi màu tóc để nhân vật nổi bật hơn nhé!';
+      }
+    }
+
+    function setActive(groupSelector, valueAttr, value) {
+      document.querySelectorAll(groupSelector).forEach(btn => {
+        btn.classList.toggle('active', btn.dataset[valueAttr] === value);
+      });
+    }
+
+    document.querySelectorAll('[data-hair-style]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        setActive('[data-hair-style]', 'hairStyle', btn.dataset.hairStyle);
+        updateHairStyle(btn.dataset.hairStyle);
+      });
+    });
+
+    document.querySelectorAll('[data-hair-color]').forEach(btn => {
+      btn.addEventListener('click', () => updateHairColor(btn.dataset.hairColor));
+    });
+
+    document.querySelectorAll('[data-dress-color]').forEach(btn => {
+      btn.addEventListener('click', () => updateDressColor(btn.dataset.dressColor));
+    });
+
+    document.querySelectorAll('[data-lip-color]').forEach(btn => {
+      btn.addEventListener('click', () => updateLipColor(btn.dataset.lipColor));
+    });
+
+    document.querySelectorAll('[data-acc]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        setActive('[data-acc]', 'acc', btn.dataset.acc);
+        updateAccessory(btn.dataset.acc);
+      });
+    });
+
+    document.getElementById('randomBtn').addEventListener('click', () => {
+      const hairStyles = ['short', 'long', 'bangs'];
+      const hairColors = ['#5c3a2b', '#f4b183', '#2f2a68', '#ff72a8'];
+      const dressColors = ['#ff8fc2', '#8fd3ff', '#c9a0ff', '#ffe27a'];
+      const lipColors = ['#ff7aa5', '#ff4d6d', '#c94f7c', '#ff9eb8'];
+      const accs = ['none', 'bow', 'crown', 'glasses'];
+
+      const random = (arr) => arr[Math.floor(Math.random() * arr.length)];
+      const hs = random(hairStyles);
+      const hc = random(hairColors);
+      const dc = random(dressColors);
+      const lc = random(lipColors);
+      const ac = random(accs);
+
+      updateHairStyle(hs);
+      updateHairColor(hc);
+      updateDressColor(dc);
+      updateLipColor(lc);
+      updateAccessory(ac);
+      setActive('[data-hair-style]', 'hairStyle', hs);
+      setActive('[data-acc]', 'acc', ac);
+      messageEl.textContent = 'Bé đã nhận được một bộ trang điểm ngẫu nhiên thật dễ thương!';
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      updateHairStyle('short');
+      updateHairColor('#5c3a2b');
+      updateDressColor('#ff8fc2');
+      updateLipColor('#ff7aa5');
+      updateAccessory('none');
+      setActive('[data-hair-style]', 'hairStyle', 'short');
+      setActive('[data-acc]', 'acc', 'none');
+      messageEl.textContent = 'Bé đã làm lại từ đầu. Cùng tạo một phong cách mới nhé!';
+    });
+
+    updateHairStyle(state.hairStyle);
+    updateHairColor(state.hairColor);
+    updateDressColor(state.dressColor);
+    updateLipColor(state.lipColor);
+    updateAccessory(state.accessory);
+  </script>
+</body>
+</html>
