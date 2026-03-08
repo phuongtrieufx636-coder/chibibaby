@@ -2,673 +2,558 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Game Trang Điểm Chibi</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Baby Bé Gái Đi Siêu Thị</title>
   <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Arial, Helvetica, sans-serif;
-      background: linear-gradient(180deg, #ffe6f2, #fff8fc);
-      color: #5b3b4a;
+    :root{
+      --bg1:#ffd9ec;
+      --bg2:#ffeecf;
+      --panel:#ffffffd9;
+      --pink:#ff6fa8;
+      --pink2:#ff94bf;
+      --blue:#8fd3ff;
+      --mint:#a7f3d0;
+      --yellow:#ffe27a;
+      --shadow:0 10px 26px rgba(0,0,0,.12);
+      --text:#5a4361;
     }
-    .wrap {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 20px;
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+    html,body{margin:0;height:100%;font-family:Arial,Helvetica,sans-serif;background:linear-gradient(135deg,var(--bg1),var(--bg2));overflow:hidden}
+    body{display:flex;align-items:center;justify-content:center}
+
+    #game{
+      width:min(100vw, 100vh * 1.78);
+      height:min(56.25vw, 100vh);
+      aspect-ratio:16/9;
+      border-radius:24px;
+      overflow:hidden;
+      background:linear-gradient(180deg,#fff6fb,#fff6e7);
+      box-shadow:0 20px 50px rgba(0,0,0,.18);
+      position:relative;
     }
-    h1 {
-      text-align: center;
-      color: #ff4f9a;
-      margin-bottom: 8px;
+
+    .screen{position:absolute;inset:0;display:none;padding:1.2vh 1.2vw}
+    .screen.active{display:grid}
+
+    .topbar{
+      display:flex;align-items:center;justify-content:space-between;
+      height:10%;padding:0 1vw;
+      background:var(--panel);border-radius:20px;box-shadow:var(--shadow);
     }
-    .sub {
-      text-align: center;
-      margin-bottom: 20px;
-      font-size: 18px;
+    .brand{display:flex;align-items:center;gap:.7vw;font-weight:700;color:var(--text);font-size:clamp(14px,1.7vw,26px)}
+    .brand .bubble{width:2.4vw;min-width:28px;aspect-ratio:1;border-radius:50%;background:linear-gradient(135deg,var(--pink),#ffbdd7)}
+    .scoreWrap{display:flex;gap:.8vw;align-items:center}
+    .pill{background:#fff;padding:.6em 1em;border-radius:999px;box-shadow:var(--shadow);font-size:clamp(12px,1.2vw,20px);color:var(--text);font-weight:700}
+
+    .homeGrid{
+      height:88%;margin-top:1.2%;
+      display:grid;grid-template-columns:1.15fr .85fr;gap:1vw;
     }
-    .game {
-      display: grid;
-      grid-template-columns: 320px 1fr 280px;
-      gap: 18px;
+    .leftCard,.rightCard,.toolbar,.stage,.itemsPanel,.miniPanel{
+      background:var(--panel);border-radius:22px;box-shadow:var(--shadow);
     }
-    .panel, .stage, .info {
-      background: #ffffffcc;
-      border: 3px solid #ffd0e4;
-      border-radius: 24px;
-      box-shadow: 0 10px 25px rgba(255, 105, 180, 0.15);
-      padding: 16px;
+
+    .leftCard{display:grid;grid-template-rows:1fr auto;padding:1vw;position:relative;overflow:hidden}
+    .heroArea{position:relative;border-radius:20px;background:linear-gradient(180deg,#dff6ff,#fff7fb);overflow:hidden}
+    .heroArea .floor{position:absolute;left:0;right:0;bottom:0;height:22%;background:linear-gradient(180deg,#f9d6e6,#ffc9df)}
+    .heroArea .cloud{position:absolute;background:#fff;border-radius:999px;opacity:.8}
+    .cloud.c1{width:9vw;height:3vw;left:8%;top:12%}
+    .cloud.c2{width:7vw;height:2.7vw;right:10%;top:18%}
+    .speech{position:absolute;left:4%;top:5%;background:#fff;border-radius:16px;padding:.7em 1em;box-shadow:var(--shadow);font-size:clamp(12px,1.1vw,18px);color:#7a5c79;font-weight:700}
+    .navBtns{display:grid;grid-template-columns:repeat(4,1fr);gap:.7vw;margin-top:.8vw}
+    .navBtn{border:none;border-radius:18px;padding:.8em .5em;font-size:clamp(12px,1.1vw,18px);font-weight:700;background:linear-gradient(135deg,#fff,#ffe5f1);color:var(--text);box-shadow:var(--shadow)}
+    .navBtn.active{background:linear-gradient(135deg,var(--pink),var(--pink2));color:#fff}
+
+    .rightCard{padding:1vw;display:grid;grid-template-rows:auto 1fr auto;gap:.8vw}
+    .bigTitle{font-size:clamp(18px,2vw,30px);font-weight:800;color:#7b4f6d}
+    .sub{font-size:clamp(12px,1.1vw,18px);color:#8f6f83}
+    .modeList{display:grid;grid-template-columns:1fr 1fr;gap:.8vw;align-content:start}
+    .modeCard{border:none;border-radius:20px;background:linear-gradient(180deg,#fff,#fff0f6);padding:1vw;box-shadow:var(--shadow);display:grid;place-items:center;gap:.4vw;min-height:18%}
+    .modeIcon{font-size:clamp(28px,3vw,48px)}
+    .modeLabel{font-size:clamp(12px,1.1vw,18px);font-weight:800;color:var(--text)}
+    .cta{border:none;border-radius:20px;padding:.9em 1em;background:linear-gradient(135deg,#8fd3ff,#b2f7d4);font-size:clamp(14px,1.2vw,20px);font-weight:800;color:#4a4960;box-shadow:var(--shadow)}
+
+    .playLayout{height:88%;margin-top:1.2%;display:grid;grid-template-columns:19% 56% 23%;gap:1vw}
+    .toolbar{padding:.8vw;display:grid;grid-template-rows:auto 1fr auto;gap:.7vw}
+    .toolTitle{font-size:clamp(13px,1.2vw,20px);font-weight:800;color:var(--text);text-align:center}
+    .toolList{display:grid;grid-auto-rows:minmax(0,1fr);gap:.7vw}
+    .iconBtn, .smallBtn{
+      border:none;border-radius:18px;background:linear-gradient(180deg,#fff,#ffeef6);box-shadow:var(--shadow);
+      display:grid;place-items:center;padding:.4vw;position:relative;
     }
-    .panel h2, .info h2 {
-      margin-top: 0;
-      color: #ff5aa5;
-      font-size: 24px;
+    .iconBtn span.big{font-size:clamp(24px,2.7vw,42px)}
+    .iconBtn span.note{font-size:clamp(11px,1vw,16px);font-weight:700;color:#7f6478}
+    .iconBtn.active{outline:.35vw solid var(--pink2)}
+
+    .stage{position:relative;overflow:hidden;background:linear-gradient(180deg,#d9f0ff,#fff4fb)}
+    .stage.shop{background:linear-gradient(180deg,#daf6ff,#fef3f8)}
+    .stage.makeup{background:linear-gradient(180deg,#fff1f7,#fff8ef)}
+    .stage.dress{background:linear-gradient(180deg,#eaf5ff,#fff1f9)}
+    .stage.hair{background:linear-gradient(180deg,#fff7ed,#fff1fb)}
+
+    .sceneBg{position:absolute;inset:0;pointer-events:none}
+    .stageFloor{position:absolute;left:0;right:0;bottom:0;height:18%;background:linear-gradient(180deg,#f7bfd4,#f39cc1)}
+    .shelf{position:absolute;left:4%;right:4%;top:8%;height:20%;border-radius:18px;background:linear-gradient(180deg,#ffe8f2,#ffd3e7);box-shadow:inset 0 -1vh 0 rgba(255,255,255,.8)}
+    .shelf:before,.shelf:after{content:"";position:absolute;left:4%;right:4%;height:.7vh;background:#ffb7d3;border-radius:999px}
+    .shelf:before{top:35%}.shelf:after{top:72%}
+    .mirror{position:absolute;top:10%;left:8%;right:8%;height:35%;border-radius:24px;background:linear-gradient(180deg,#dff4ff,#ffffff);border:.8vh solid #ffd1e6;box-shadow:inset 0 0 0 .4vh rgba(255,255,255,.6)}
+    .closet{position:absolute;right:4%;top:8%;width:20%;bottom:22%;border-radius:24px;background:linear-gradient(180deg,#ffe6f2,#fff7fb);box-shadow:var(--shadow)}
+    .closet:before{content:"";position:absolute;left:14%;right:14%;top:12%;height:2%;background:#ffc2db;border-radius:999px}
+    .closet:after{content:"";position:absolute;left:49%;top:0;bottom:0;width:1%;background:#ffd6e7}
+
+    .babyWrap{position:absolute;left:50%;bottom:12%;transform:translateX(-50%);width:28%;aspect-ratio:0.72/1;display:flex;align-items:flex-end;justify-content:center}
+    .cart{position:absolute;right:16%;bottom:11%;width:23%;height:18%;transition:.25s ease}
+    .cartBody{position:absolute;left:10%;right:18%;top:14%;bottom:28%;border:.55vh solid #84c3ff;border-top-width:.8vh;border-radius:1.2vh;background:rgba(255,255,255,.65)}
+    .cartHandle{position:absolute;right:3%;top:6%;width:28%;height:14%;border-radius:999px;background:#84c3ff;transform:rotate(-12deg)}
+    .wheel{position:absolute;bottom:7%;width:13%;aspect-ratio:1;border-radius:50%;background:#7aa3c8;box-shadow:inset 0 0 0 .5vh #dff1ff}
+    .wheel.w1{left:16%}.wheel.w2{right:18%}
+
+    .itemsPanel{padding:.7vw;display:grid;grid-template-rows:auto 1fr auto;gap:.7vw}
+    .gridItems{display:grid;grid-template-columns:1fr 1fr;gap:.7vw;align-content:start}
+    .item{
+      border:none;border-radius:18px;background:linear-gradient(180deg,#fff,#fff4f8);padding:.5vw;box-shadow:var(--shadow);
+      display:grid;place-items:center;min-height:8vh;position:relative;
     }
-    .tool-group {
-      margin-bottom: 18px;
-      padding-bottom: 12px;
-      border-bottom: 2px dashed #ffd6e8;
-    }
-    .tool-group:last-child {
-      border-bottom: none;
-    }
-    .tool-group h3 {
-      margin: 0 0 10px;
-      font-size: 18px;
-    }
-    .options {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-    .btn, .color-btn, .action-btn {
-      border: none;
-      cursor: pointer;
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
-    .btn:hover, .color-btn:hover, .action-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 14px rgba(0,0,0,0.12);
-    }
-    .btn {
-      padding: 10px 14px;
-      border-radius: 14px;
-      background: #fff0f7;
-      color: #7a405a;
-      font-weight: 700;
-      border: 2px solid #ffc3dc;
-      min-width: 84px;
-    }
-    .btn.active {
-      background: #ff77b5;
-      color: white;
-      border-color: #ff77b5;
-    }
-    .color-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: 3px solid white;
-      outline: 2px solid #ffd0e4;
-    }
-    .stage {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 700px;
-      position: relative;
-      overflow: hidden;
-      background:
-        radial-gradient(circle at top, #fff7fb 0%, #ffe7f2 52%, #ffd3e7 100%);
-    }
-    .avatar {
-      position: relative;
-      width: 340px;
-      height: 620px;
-    }
-    .head {
-      position: absolute;
-      top: 70px;
-      left: 70px;
-      width: 200px;
-      height: 185px;
-      background: #ffd8c2;
-      border: 4px solid #8c6170;
-      border-radius: 47% 47% 45% 45%;
-      z-index: 5;
-    }
-    .hair-back, .hair-front {
-      position: absolute;
-      left: 55px;
-      width: 230px;
-      background: #5c3a2b;
-      border: 4px solid #43261d;
-      z-index: 4;
-    }
-    .hair-back {
-      top: 45px;
-      height: 255px;
-      border-radius: 48% 48% 40% 40%;
-    }
-    .hair-front {
-      top: 38px;
-      height: 100px;
-      border-radius: 50% 50% 18px 18px;
-      z-index: 7;
-      clip-path: polygon(0 0,100% 0,100% 72%,82% 95%,63% 66%,50% 98%,34% 65%,18% 92%,0 72%);
-    }
-    .eye {
-      position: absolute;
-      top: 130px;
-      width: 34px;
-      height: 45px;
-      background: white;
-      border: 3px solid #6f4c59;
-      border-radius: 50%;
-      z-index: 8;
-      overflow: hidden;
-    }
-    .eye.left { left: 110px; }
-    .eye.right { right: 110px; }
-    .iris {
-      position: absolute;
-      width: 18px;
-      height: 24px;
-      left: 7px;
-      top: 12px;
-      background: #3ea2ff;
-      border-radius: 50%;
-    }
-    .shine {
-      position: absolute;
-      width: 8px;
-      height: 8px;
-      background: white;
-      border-radius: 50%;
-      top: 3px;
-      left: 4px;
-    }
-    .brow {
-      position: absolute;
-      top: 115px;
-      width: 40px;
-      height: 8px;
-      background: #5a3729;
-      border-radius: 10px;
-      z-index: 8;
-    }
-    .brow.left { left: 106px; transform: rotate(-8deg); }
-    .brow.right { right: 106px; transform: rotate(8deg); }
-    .blush {
-      position: absolute;
-      top: 168px;
-      width: 34px;
-      height: 18px;
-      background: rgba(255, 120, 170, 0.35);
-      border-radius: 50%;
-      z-index: 8;
-      filter: blur(1px);
-    }
-    .blush.left { left: 84px; }
-    .blush.right { right: 84px; }
-    .mouth {
-      position: absolute;
-      left: 134px;
-      top: 193px;
-      width: 32px;
-      height: 16px;
-      border-bottom: 4px solid #d85c84;
-      border-radius: 0 0 20px 20px;
-      z-index: 9;
-    }
-    .body {
-      position: absolute;
-      top: 240px;
-      left: 95px;
-      width: 150px;
-      height: 220px;
-      background: #f8d8e8;
-      border: 4px solid #8c6170;
-      border-radius: 28px;
-      z-index: 2;
-    }
-    .dress {
-      position: absolute;
-      top: 290px;
-      left: 72px;
-      width: 196px;
-      height: 205px;
-      background: #ff8fc2;
-      border: 4px solid #8c6170;
-      clip-path: polygon(20% 0, 80% 0, 100% 100%, 0 100%);
-      border-radius: 24px;
-      z-index: 3;
-    }
-    .collar {
-      position: absolute;
-      top: 294px;
-      left: 128px;
-      width: 84px;
-      height: 36px;
-      background: #fff;
-      border-radius: 0 0 22px 22px;
-      z-index: 4;
-    }
-    .arm {
-      position: absolute;
-      top: 290px;
-      width: 42px;
-      height: 150px;
-      background: #ffd8c2;
-      border: 4px solid #8c6170;
-      border-radius: 22px;
-      z-index: 1;
-    }
-    .arm.left { left: 62px; transform: rotate(10deg); }
-    .arm.right { right: 62px; transform: rotate(-10deg); }
-    .leg {
-      position: absolute;
-      top: 488px;
-      width: 42px;
-      height: 105px;
-      background: #ffd8c2;
-      border: 4px solid #8c6170;
-      border-radius: 20px;
-      z-index: 1;
-    }
-    .leg.left { left: 125px; }
-    .leg.right { right: 125px; }
-    .shoe {
-      position: absolute;
-      top: 575px;
-      width: 64px;
-      height: 28px;
-      background: #ff69aa;
-      border: 4px solid #8c6170;
-      border-radius: 20px;
-      z-index: 1;
-    }
-    .shoe.left { left: 102px; }
-    .shoe.right { right: 102px; }
-    .accessory {
-      position: absolute;
-      z-index: 10;
-      display: none;
-    }
-    .bow {
-      top: 38px;
-      left: 123px;
-      width: 95px;
-      height: 50px;
-    }
-    .bow::before, .bow::after, .bow span {
-      content: "";
-      position: absolute;
-      background: #ff649e;
-      border: 3px solid #8c6170;
-    }
-    .bow::before {
-      width: 38px; height: 30px; left: 0; top: 10px;
-      border-radius: 50% 20% 50% 20%; transform: rotate(-12deg);
-    }
-    .bow::after {
-      width: 38px; height: 30px; right: 0; top: 10px;
-      border-radius: 20% 50% 20% 50%; transform: rotate(12deg);
-    }
-    .bow span {
-      width: 24px; height: 24px; left: 35px; top: 14px; border-radius: 50%;
-    }
-    .crown {
-      top: 22px;
-      left: 120px;
-      width: 100px;
-      height: 48px;
-      background: #ffd95e;
-      border: 3px solid #8c6170;
-      clip-path: polygon(0 100%, 0 55%, 17% 55%, 28% 0, 45% 55%, 55% 18%, 70% 55%, 82% 0, 100% 55%, 100% 100%);
-    }
-    .glasses {
-      top: 138px;
-      left: 90px;
-      width: 160px;
-      height: 44px;
-    }
-    .glasses::before, .glasses::after, .glasses span {
-      content: "";
-      position: absolute;
-      border: 4px solid #7b5d91;
-      border-radius: 50%;
-    }
-    .glasses::before { left: 0; width: 58px; height: 40px; }
-    .glasses::after { right: 0; width: 58px; height: 40px; }
-    .glasses span { left: 58px; top: 16px; width: 44px; height: 0; border-width: 3px 0 0 0; border-radius: 0; }
-    .sparkles {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      overflow: hidden;
-    }
-    .sparkles i {
-      position: absolute;
-      width: 14px;
-      height: 14px;
-      background: rgba(255,255,255,0.8);
-      clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
-      animation: twinkle 3s infinite ease-in-out;
-    }
-    @keyframes twinkle {
-      0%, 100% { transform: scale(0.8) rotate(0); opacity: 0.4; }
-      50% { transform: scale(1.3) rotate(45deg); opacity: 1; }
-    }
-    .sparkles i:nth-child(1) { top: 80px; left: 30px; }
-    .sparkles i:nth-child(2) { top: 170px; right: 40px; animation-delay: 0.7s; }
-    .sparkles i:nth-child(3) { bottom: 150px; left: 50px; animation-delay: 1.2s; }
-    .sparkles i:nth-child(4) { bottom: 80px; right: 70px; animation-delay: 1.8s; }
-    .info p {
-      font-size: 17px;
-      line-height: 1.5;
-    }
-    .score-box {
-      background: #fff3f8;
-      border: 2px dashed #ffb7d5;
-      border-radius: 18px;
-      padding: 14px;
-      margin: 14px 0;
-      font-size: 18px;
-      font-weight: 700;
-    }
-    .action-btn {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 16px;
-      margin-bottom: 10px;
-      font-size: 17px;
-      font-weight: 700;
-      background: linear-gradient(90deg, #ff81bb, #ffb4d4);
-      color: #fff;
-    }
-    .message {
-      background: #fff8cc;
-      border: 2px solid #ffe27a;
-      border-radius: 16px;
-      padding: 12px;
-      min-height: 84px;
-      font-size: 17px;
-      line-height: 1.45;
-    }
-    .footer-note {
-      text-align: center;
-      margin-top: 16px;
-      color: #94667a;
-      font-weight: 700;
-    }
-    @media (max-width: 1000px) {
-      .game { grid-template-columns: 1fr; }
-      .stage { min-height: 620px; }
-      .avatar { transform: scale(0.92); }
-    }
-    @media (max-width: 600px) {
-      h1 { font-size: 28px; }
-      .sub { font-size: 16px; }
-      .avatar { transform: scale(0.78); }
-      .stage { min-height: 530px; }
+    .item .emoji{font-size:clamp(24px,2.5vw,38px)}
+    .item.selected{outline:.35vw solid #8fd3ff}
+    .item.done{opacity:.45;transform:scale(.96)}
+    .smallBtn{font-size:clamp(12px,1vw,16px);font-weight:800;color:var(--text);padding:.8em}
+
+    .baby-svg{width:100%;height:100%}
+    .dropHint{position:absolute;right:5%;bottom:31%;background:#fff;border-radius:18px;padding:.7em 1em;box-shadow:var(--shadow);font-size:clamp(12px,1vw,16px);font-weight:800;color:#7d6774}
+    .toast{position:absolute;left:50%;top:8%;transform:translateX(-50%);padding:.8em 1.2em;background:#fff;border-radius:999px;box-shadow:var(--shadow);font-weight:800;color:#7a5b72;opacity:0;pointer-events:none;transition:.25s}
+    .toast.show{opacity:1;top:6%}
+    .sparkle{position:absolute;font-size:clamp(18px,2vw,32px);animation:pop .8s ease forwards;pointer-events:none}
+    @keyframes pop{0%{transform:scale(.3);opacity:0}30%{opacity:1}100%{transform:translateY(-28px) scale(1.2);opacity:0}}
+
+    .bottomActions{position:absolute;left:50%;transform:translateX(-50%);bottom:2.5%;display:flex;gap:.8vw;z-index:5}
+    .roundBtn{border:none;border-radius:999px;padding:.9em 1.3em;box-shadow:var(--shadow);font-size:clamp(13px,1.1vw,18px);font-weight:800;color:var(--text);background:#fff}
+    .roundBtn.primary{background:linear-gradient(135deg,var(--pink),var(--pink2));color:#fff}
+
+    .collectible{position:absolute;display:grid;place-items:center;border:none;background:transparent;cursor:pointer;transition:transform .15s}
+    .collectible:active{transform:scale(.92)}
+    .collectible .emoji{font-size:clamp(28px,3vw,44px);filter:drop-shadow(0 4px 6px rgba(0,0,0,.12))}
+    .collectible.done{display:none}
+
+    .blink{animation:blink 2.4s infinite}
+    @keyframes blink{0%,44%,48%,100%{transform:none}46%{transform:scaleY(.05)}}
+
+    .footerVoice{font-size:clamp(11px,1vw,16px);text-align:center;color:#907387;font-weight:700}
+
+    @media (max-width: 900px){
+      #game{border-radius:0;width:100vw;height:100vh;max-width:none;max-height:none}
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <h1>🌸 Game Trang Điểm Chibi 🌸</h1>
-    <div class="sub">Bé hãy chọn tóc, váy, son môi và phụ kiện để làm đẹp cho nhân vật chibi nhé!</div>
-
-    <div class="game">
-      <div class="panel">
-        <h2>🎨 Tủ Đồ Làm Đẹp</h2>
-
-        <div class="tool-group">
-          <h3>Kiểu tóc</h3>
-          <div class="options" id="hairStyleOptions">
-            <button class="btn active" data-hair-style="short">Ngắn</button>
-            <button class="btn" data-hair-style="long">Dài</button>
-            <button class="btn" data-hair-style="bangs">Mái ngố</button>
-          </div>
-        </div>
-
-        <div class="tool-group">
-          <h3>Màu tóc</h3>
-          <div class="options" id="hairColorOptions">
-            <button class="color-btn" style="background:#5c3a2b" data-hair-color="#5c3a2b"></button>
-            <button class="color-btn" style="background:#f4b183" data-hair-color="#f4b183"></button>
-            <button class="color-btn" style="background:#2f2a68" data-hair-color="#2f2a68"></button>
-            <button class="color-btn" style="background:#ff72a8" data-hair-color="#ff72a8"></button>
-          </div>
-        </div>
-
-        <div class="tool-group">
-          <h3>Màu váy</h3>
-          <div class="options" id="dressColorOptions">
-            <button class="color-btn" style="background:#ff8fc2" data-dress-color="#ff8fc2"></button>
-            <button class="color-btn" style="background:#8fd3ff" data-dress-color="#8fd3ff"></button>
-            <button class="color-btn" style="background:#c9a0ff" data-dress-color="#c9a0ff"></button>
-            <button class="color-btn" style="background:#ffe27a" data-dress-color="#ffe27a"></button>
-          </div>
-        </div>
-
-        <div class="tool-group">
-          <h3>Son môi</h3>
-          <div class="options" id="lipColorOptions">
-            <button class="color-btn" style="background:#ff7aa5" data-lip-color="#ff7aa5"></button>
-            <button class="color-btn" style="background:#ff4d6d" data-lip-color="#ff4d6d"></button>
-            <button class="color-btn" style="background:#c94f7c" data-lip-color="#c94f7c"></button>
-            <button class="color-btn" style="background:#ff9eb8" data-lip-color="#ff9eb8"></button>
-          </div>
-        </div>
-
-        <div class="tool-group">
-          <h3>Phụ kiện</h3>
-          <div class="options" id="accOptions">
-            <button class="btn active" data-acc="none">Không</button>
-            <button class="btn" data-acc="bow">Nơ</button>
-            <button class="btn" data-acc="crown">Vương miện</button>
-            <button class="btn" data-acc="glasses">Kính</button>
-          </div>
+  <div id="game">
+    <div class="screen active" id="homeScreen">
+      <div class="topbar">
+        <div class="brand"><div class="bubble"></div> Baby đi siêu thị</div>
+        <div class="scoreWrap">
+          <div class="pill">⭐ <span id="starCount">0</span></div>
+          <div class="pill">🛒 <span id="basketCount">0</span>/5</div>
         </div>
       </div>
-
-      <div class="stage">
-        <div class="sparkles">
-          <i></i><i></i><i></i><i></i>
+      <div class="homeGrid">
+        <div class="leftCard">
+          <div class="heroArea">
+            <div class="cloud c1"></div>
+            <div class="cloud c2"></div>
+            <div class="speech">Chạm hình để chơi nhé 🎵</div>
+            <div class="floor"></div>
+            <div class="babyWrap" style="width:36%;left:34%;bottom:7%">
+              <svg class="baby-svg" viewBox="0 0 220 320">
+                <ellipse cx="110" cy="305" rx="62" ry="10" fill="rgba(0,0,0,.08)"/>
+                <g>
+                  <circle cx="110" cy="74" r="47" fill="#ffd8c2"/>
+                  <path d="M64 78c2-38 24-62 47-62 22 0 44 20 47 57-10-7-20-11-28-12-10-2-20-2-34 0-10 1-21 7-32 17z" fill="#6d4b40"/>
+                  <circle cx="93" cy="77" r="5.5" fill="#3b2a2a" class="blink"/>
+                  <circle cx="127" cy="77" r="5.5" fill="#3b2a2a" class="blink"/>
+                  <path d="M100 94q10 7 20 0" stroke="#e08aa0" stroke-width="4" fill="none" stroke-linecap="round"/>
+                  <circle cx="82" cy="92" r="8" fill="#ffbfd1" opacity=".7"/>
+                  <circle cx="138" cy="92" r="8" fill="#ffbfd1" opacity=".7"/>
+                  <path d="M88 26q22-26 44 0" stroke="#ffb5cf" stroke-width="8" fill="none" stroke-linecap="round"/>
+                </g>
+                <g>
+                  <rect x="78" y="121" width="64" height="82" rx="24" fill="#ff92bf"/>
+                  <rect x="66" y="132" width="20" height="72" rx="10" fill="#ffd8c2"/>
+                  <rect x="134" y="132" width="20" height="72" rx="10" fill="#ffd8c2"/>
+                  <rect x="88" y="200" width="18" height="70" rx="9" fill="#ffd8c2"/>
+                  <rect x="114" y="200" width="18" height="70" rx="9" fill="#ffd8c2"/>
+                  <rect x="83" y="263" width="26" height="12" rx="6" fill="#8ed1ff"/>
+                  <rect x="111" y="263" width="26" height="12" rx="6" fill="#8ed1ff"/>
+                </g>
+              </svg>
+            </div>
+            <div class="cart" style="right:18%;bottom:10%">
+              <div class="cartBody"></div><div class="cartHandle"></div><div class="wheel w1"></div><div class="wheel w2"></div>
+            </div>
+          </div>
+          <div class="navBtns">
+            <button class="navBtn active">🛒 Mua đồ</button>
+            <button class="navBtn">👗 Quần áo</button>
+            <button class="navBtn">💄 Trang điểm</button>
+            <button class="navBtn">💇 Tóc</button>
+          </div>
         </div>
-
-        <div class="avatar">
-          <div class="hair-back" id="hairBack"></div>
-          <div class="head"></div>
-          <div class="hair-front" id="hairFront"></div>
-
-          <div class="brow left"></div>
-          <div class="brow right"></div>
-
-          <div class="eye left"><div class="iris" id="irisLeft"><div class="shine"></div></div></div>
-          <div class="eye right"><div class="iris" id="irisRight"><div class="shine"></div></div></div>
-
-          <div class="blush left"></div>
-          <div class="blush right"></div>
-          <div class="mouth" id="mouth"></div>
-
-          <div class="accessory bow" id="bow"><span></span></div>
-          <div class="accessory crown" id="crown"></div>
-          <div class="accessory glasses" id="glasses"><span></span></div>
-
-          <div class="arm left"></div>
-          <div class="arm right"></div>
-          <div class="body"></div>
-          <div class="dress" id="dress"></div>
-          <div class="collar"></div>
-          <div class="leg left"></div>
-          <div class="leg right"></div>
-          <div class="shoe left" id="shoeLeft"></div>
-          <div class="shoe right" id="shoeRight"></div>
-        </div>
-      </div>
-
-      <div class="info">
-        <h2>⭐ Góc Bé Yêu</h2>
-        <p>Hãy thử phối thật nhiều kiểu để tạo ra cô bé chibi dễ thương nhất nhé.</p>
-
-        <div class="score-box">Điểm sáng tạo: <span id="score">0</span>/100</div>
-
-        <button class="action-btn" id="randomBtn">🎁 Phối đồ ngẫu nhiên</button>
-        <button class="action-btn" id="resetBtn">🔄 Làm lại từ đầu</button>
-
-        <div class="message" id="message">
-          Bé vừa bắt đầu trò chơi. Hãy chọn một kiểu tóc thật xinh nào!
+        <div class="rightCard">
+          <div>
+            <div class="bigTitle">Game cho bé chạm là chơi</div>
+            <div class="sub">Không cần đọc chữ. Mỗi nút đều có hình và âm thanh hướng dẫn.</div>
+          </div>
+          <div class="modeList">
+            <button class="modeCard" data-start="shop"><div class="modeIcon">🛒</div><div class="modeLabel">Đi siêu thị</div></button>
+            <button class="modeCard" data-start="dress"><div class="modeIcon">👗</div><div class="modeLabel">Thay đồ đẹp</div></button>
+            <button class="modeCard" data-start="makeup"><div class="modeIcon">💄</div><div class="modeLabel">Tô son má</div></button>
+            <button class="modeCard" data-start="hair"><div class="modeIcon">💇</div><div class="modeLabel">Chải tóc xinh</div></button>
+          </div>
+          <button class="cta" id="startBtn">Bắt đầu chơi ▶</button>
         </div>
       </div>
     </div>
 
-    <div class="footer-note">Phù hợp cho trẻ em • Màu sắc dễ thương • Chơi trực tiếp trên trình duyệt</div>
+    <div class="screen" id="playScreen">
+      <div class="topbar">
+        <div class="brand"><div class="bubble"></div> <span id="modeTitle">Đi siêu thị</span></div>
+        <div class="scoreWrap">
+          <div class="pill">⭐ <span id="starCount2">0</span></div>
+          <div class="pill" id="basketPill">🛒 <span id="basketCount2">0</span>/5</div>
+        </div>
+      </div>
+      <div class="playLayout">
+        <div class="toolbar">
+          <div class="toolTitle">Chọn chơi</div>
+          <div class="toolList">
+            <button class="iconBtn" data-mode="shop"><span class="big">🛒</span><span class="note">Mua đồ</span></button>
+            <button class="iconBtn" data-mode="dress"><span class="big">👗</span><span class="note">Quần áo</span></button>
+            <button class="iconBtn" data-mode="makeup"><span class="big">💄</span><span class="note">Trang điểm</span></button>
+            <button class="iconBtn" data-mode="hair"><span class="big">💇</span><span class="note">Tóc</span></button>
+          </div>
+          <button class="smallBtn" id="voiceBtn">🔊 Bật âm thanh</button>
+        </div>
+
+        <div class="stage shop" id="stage">
+          <div class="sceneBg" id="sceneBg"></div>
+          <div class="toast" id="toast">Giỏi lắm!</div>
+          <div class="bottomActions">
+            <button class="roundBtn" id="homeBtn">🏠 Nhà</button>
+            <button class="roundBtn primary" id="finishBtn">🎉 Xong rồi</button>
+          </div>
+        </div>
+
+        <div class="itemsPanel">
+          <div class="toolTitle" id="panelTitle">Đồ ăn</div>
+          <div class="gridItems" id="itemsGrid"></div>
+          <div class="footerVoice">Chạm hình – nghe tiếng – chơi ngay</div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script>
-    const hairBack = document.getElementById('hairBack');
-    const hairFront = document.getElementById('hairFront');
-    const dress = document.getElementById('dress');
-    const mouth = document.getElementById('mouth');
-    const shoeLeft = document.getElementById('shoeLeft');
-    const shoeRight = document.getElementById('shoeRight');
-    const bow = document.getElementById('bow');
-    const crown = document.getElementById('crown');
-    const glasses = document.getElementById('glasses');
-    const scoreEl = document.getElementById('score');
-    const messageEl = document.getElementById('message');
-
     const state = {
-      hairStyle: 'short',
-      hairColor: '#5c3a2b',
-      dressColor: '#ff8fc2',
-      lipColor: '#ff7aa5',
-      accessory: 'none'
+      mode: 'shop',
+      stars: 0,
+      basket: 0,
+      selected: null,
+      voice: true,
+      dress: 'pink',
+      hair: 'brown',
+      lipstick: '#ff5b8c',
+      blush: 0.6,
+      accessory: 'bow',
+      shoppingDone: new Set(),
     };
 
-    function updateHairStyle(style) {
-      state.hairStyle = style;
-      if (style === 'short') {
-        hairBack.style.height = '205px';
-        hairBack.style.top = '55px';
-        hairBack.style.borderRadius = '48% 48% 36% 36%';
-        hairFront.style.clipPath = 'polygon(0 0,100% 0,100% 70%,78% 90%,60% 62%,50% 92%,38% 62%,20% 88%,0 70%)';
-      } else if (style === 'long') {
-        hairBack.style.height = '320px';
-        hairBack.style.top = '38px';
-        hairBack.style.borderRadius = '48% 48% 32% 32%';
-        hairFront.style.clipPath = 'polygon(0 0,100% 0,100% 72%,84% 94%,67% 66%,50% 100%,31% 66%,16% 94%,0 72%)';
-      } else {
-        hairBack.style.height = '255px';
-        hairBack.style.top = '45px';
-        hairBack.style.borderRadius = '48% 48% 40% 40%';
-        hairFront.style.clipPath = 'polygon(0 0,100% 0,100% 78%,89% 78%,80% 100%,68% 78%,57% 100%,45% 78%,33% 100%,22% 78%,10% 100%,0 78%)';
-      }
-      updateScore();
+    const modeNames = {
+      shop: 'Đi siêu thị',
+      dress: 'Thay quần áo',
+      makeup: 'Trang điểm',
+      hair: 'Chải tóc làm đẹp'
+    };
+
+    const shopItems = [
+      { id:'apple', emoji:'🍎', x:12, y:22 },
+      { id:'milk', emoji:'🥛', x:28, y:25 },
+      { id:'bread', emoji:'🍞', x:44, y:24 },
+      { id:'banana', emoji:'🍌', x:60, y:25 },
+      { id:'fish', emoji:'🐟', x:76, y:24 }
+    ];
+
+    const dressItems = [
+      { id:'pink', emoji:'👗' },
+      { id:'blue', emoji:'🩵' },
+      { id:'yellow', emoji:'💛' },
+      { id:'crown', emoji:'👑' },
+      { id:'bow', emoji:'🎀' },
+      { id:'shoes', emoji:'👠' }
+    ];
+
+    const makeupItems = [
+      { id:'lip1', emoji:'💄' },
+      { id:'lip2', emoji:'💋' },
+      { id:'blush', emoji:'🩷' },
+      { id:'shine', emoji:'✨' },
+      { id:'powder', emoji:'🪞' },
+      { id:'star', emoji:'⭐' }
+    ];
+
+    const hairItems = [
+      { id:'brush', emoji:'🪮' },
+      { id:'brown', emoji:'🤎' },
+      { id:'black', emoji:'🖤' },
+      { id:'gold', emoji:'💛' },
+      { id:'curl', emoji:'➿' },
+      { id:'bowhair', emoji:'🎀' }
+    ];
+
+    const homeScreen = document.getElementById('homeScreen');
+    const playScreen = document.getElementById('playScreen');
+    const stage = document.getElementById('stage');
+    const itemsGrid = document.getElementById('itemsGrid');
+    const sceneBg = document.getElementById('sceneBg');
+    const toast = document.getElementById('toast');
+
+    function updateScore(){
+      document.getElementById('starCount').textContent = state.stars;
+      document.getElementById('starCount2').textContent = state.stars;
+      document.getElementById('basketCount').textContent = state.basket;
+      document.getElementById('basketCount2').textContent = state.basket;
     }
 
-    function updateHairColor(color) {
-      state.hairColor = color;
-      hairBack.style.background = color;
-      hairFront.style.background = color;
-      updateScore();
+    function showToast(text='Giỏi lắm!'){ 
+      toast.textContent = text;
+      toast.classList.add('show');
+      setTimeout(()=>toast.classList.remove('show'), 900);
     }
 
-    function updateDressColor(color) {
-      state.dressColor = color;
-      dress.style.background = color;
-      shoeLeft.style.background = color;
-      shoeRight.style.background = color;
-      updateScore();
+    function sparkle(x, y, icon='✨'){
+      const s = document.createElement('div');
+      s.className = 'sparkle';
+      s.textContent = icon;
+      s.style.left = x + 'px';
+      s.style.top = y + 'px';
+      stage.appendChild(s);
+      setTimeout(()=>s.remove(), 760);
     }
 
-    function updateLipColor(color) {
-      state.lipColor = color;
-      mouth.style.borderBottomColor = color;
-      updateScore();
+    let audioCtx;
+    function ensureAudio(){
+      if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if(audioCtx.state === 'suspended') audioCtx.resume();
+    }
+    function tone(freq=440, dur=0.12, type='sine', gain=0.03){
+      if(!state.voice) return;
+      ensureAudio();
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = type; osc.frequency.value = freq;
+      g.gain.value = gain;
+      osc.connect(g); g.connect(audioCtx.destination);
+      osc.start();
+      g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+      osc.stop(audioCtx.currentTime + dur);
+    }
+    function soundPick(){ tone(660,.08,'triangle',.03); setTimeout(()=>tone(880,.12,'triangle',.025),70); }
+    function soundDone(){ tone(523,.09,'sine',.035); setTimeout(()=>tone(659,.09,'sine',.03),100); setTimeout(()=>tone(784,.15,'sine',.03),190); }
+    function soundSwipe(){ tone(330,.06,'square',.02); }
+    function soundMagic(){ tone(740,.06,'triangle',.03); setTimeout(()=>tone(990,.09,'triangle',.03),70); }
+
+    function switchScreen(which){
+      homeScreen.classList.toggle('active', which==='home');
+      playScreen.classList.toggle('active', which==='play');
     }
 
-    function updateAccessory(acc) {
-      state.accessory = acc;
-      bow.style.display = acc === 'bow' ? 'block' : 'none';
-      crown.style.display = acc === 'crown' ? 'block' : 'none';
-      glasses.style.display = acc === 'glasses' ? 'block' : 'none';
-      updateScore();
+    function setMode(mode){
+      state.mode = mode;
+      state.selected = null;
+      document.getElementById('modeTitle').textContent = modeNames[mode];
+      document.getElementById('panelTitle').textContent = mode==='shop' ? 'Đồ ăn' : mode==='dress' ? 'Đồ mặc' : mode==='makeup' ? 'Trang điểm' : 'Làm tóc';
+      document.querySelectorAll('.iconBtn').forEach(btn=>btn.classList.toggle('active', btn.dataset.mode===mode));
+      stage.className = 'stage ' + mode;
+      document.getElementById('basketPill').style.visibility = mode==='shop' ? 'visible' : 'hidden';
+      renderMode();
+      soundSwipe();
     }
 
-    function updateScore() {
-      let score = 40;
-      if (state.hairStyle !== 'short') score += 15;
-      if (state.hairColor !== '#5c3a2b') score += 15;
-      if (state.dressColor !== '#ff8fc2') score += 15;
-      if (state.lipColor !== '#ff7aa5') score += 5;
-      if (state.accessory !== 'none') score += 10;
-      scoreEl.textContent = Math.min(score, 100);
-
-      if (score >= 90) {
-        messageEl.textContent = 'Wow! Bé đã tạo ra một nàng chibi siêu lung linh và rất sáng tạo!';
-      } else if (score >= 70) {
-        messageEl.textContent = 'Đẹp quá! Chibi của bé đang rất đáng yêu rồi đó!';
-      } else {
-        messageEl.textContent = 'Bé thử thêm phụ kiện hoặc đổi màu tóc để nhân vật nổi bật hơn nhé!';
-      }
+    function renderMode(){
+      itemsGrid.innerHTML = '';
+      sceneBg.innerHTML = '';
+      if(state.mode==='shop') renderShop();
+      if(state.mode==='dress') renderDress();
+      if(state.mode==='makeup') renderMakeup();
+      if(state.mode==='hair') renderHair();
     }
 
-    function setActive(groupSelector, valueAttr, value) {
-      document.querySelectorAll(groupSelector).forEach(btn => {
-        btn.classList.toggle('active', btn.dataset[valueAttr] === value);
+    function createBabySVG(){
+      const dressFill = state.dress==='pink' ? '#ff92bf' : state.dress==='blue' ? '#8fd3ff' : '#ffe27a';
+      const hairFill = state.hair==='brown' ? '#6d4b40' : state.hair==='black' ? '#2f2430' : '#d5a021';
+      const bow = state.accessory==='bow';
+      const crown = state.accessory==='crown';
+      const shoeFill = state.accessory==='shoes' ? '#ff6fa8' : '#8ed1ff';
+      return `
+      <div class="stageFloor"></div>
+      <div class="babyWrap">
+        <svg class="baby-svg" viewBox="0 0 220 320">
+          <ellipse cx="110" cy="305" rx="62" ry="10" fill="rgba(0,0,0,.08)"/>
+          <g>
+            <circle cx="110" cy="74" r="47" fill="#ffd8c2"/>
+            <path d="M64 82c2-42 22-66 46-66 24 0 44 19 47 61-8-9-16-14-26-17-16-4-33-4-47 1-8 3-14 9-20 21z" fill="${hairFill}"/>
+            <circle cx="93" cy="79" r="5.5" fill="#3b2a2a" class="blink"/>
+            <circle cx="127" cy="79" r="5.5" fill="#3b2a2a" class="blink"/>
+            <path d="M100 94q10 7 20 0" stroke="${state.lipstick}" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <circle cx="82" cy="92" r="8" fill="#ffbfd1" opacity="${state.blush}"/>
+            <circle cx="138" cy="92" r="8" fill="#ffbfd1" opacity="${state.blush}"/>
+            ${bow ? '<path d="M92 24c-10-12-18-8-18 2 0 7 4 12 11 13-8 5-8 15 4 14 7 0 12-3 16-10 4 7 9 10 16 10 12 1 12-9 4-14 7-1 11-6 11-13 0-10-8-14-18-2-8-10-18-10-26 0z" fill="#ff7fb0"/>' : ''}
+            ${crown ? '<path d="M76 33l12 10 11-16 11 16 12-10 7 23H69z" fill="#ffd646" stroke="#f3b80e" stroke-width="3" stroke-linejoin="round"/>' : ''}
+          </g>
+          <g>
+            <rect x="78" y="121" width="64" height="82" rx="24" fill="${dressFill}"/>
+            <circle cx="110" cy="146" r="10" fill="rgba(255,255,255,.35)"/>
+            <rect x="66" y="132" width="20" height="72" rx="10" fill="#ffd8c2"/>
+            <rect x="134" y="132" width="20" height="72" rx="10" fill="#ffd8c2"/>
+            <rect x="88" y="200" width="18" height="70" rx="9" fill="#ffd8c2"/>
+            <rect x="114" y="200" width="18" height="70" rx="9" fill="#ffd8c2"/>
+            <rect x="83" y="263" width="26" height="12" rx="6" fill="${shoeFill}"/>
+            <rect x="111" y="263" width="26" height="12" rx="6" fill="${shoeFill}"/>
+          </g>
+        </svg>
+      </div>`;
+    }
+
+    function renderShop(){
+      sceneBg.innerHTML = `
+        <div class="shelf"></div>
+        ${createBabySVG()}
+        <div class="cart"><div class="cartBody"></div><div class="cartHandle"></div><div class="wheel w1"></div><div class="wheel w2"></div></div>
+        <div class="dropHint">Chạm đồ ăn để bỏ vào xe 🛒</div>`;
+
+      shopItems.forEach(item=>{
+        const b = document.createElement('button');
+        b.className = 'collectible' + (state.shoppingDone.has(item.id) ? ' done' : '');
+        b.style.left = item.x + '%';
+        b.style.top = item.y + '%';
+        b.innerHTML = `<span class="emoji">${item.emoji}</span>`;
+        b.onclick = (e)=>{
+          if(state.shoppingDone.has(item.id)) return;
+          state.shoppingDone.add(item.id);
+          state.basket = state.shoppingDone.size;
+          state.stars += 1;
+          updateScore();
+          soundPick();
+          sparkle(e.clientX - stage.getBoundingClientRect().left, e.clientY - stage.getBoundingClientRect().top, item.emoji);
+          showToast('Bỏ vào xe rồi!');
+          renderShop();
+          if(state.basket === shopItems.length){
+            state.stars += 3; updateScore(); soundDone(); showToast('Mua đủ đồ ăn!');
+          }
+        };
+        sceneBg.appendChild(b);
+      });
+
+      shopItems.forEach(item=>{
+        const card = document.createElement('button');
+        card.className = 'item' + (state.shoppingDone.has(item.id) ? ' done' : '');
+        card.innerHTML = `<div class="emoji">${item.emoji}</div>`;
+        card.onclick = ()=>{
+          if(state.shoppingDone.has(item.id)) return;
+          const el = [...sceneBg.querySelectorAll('.collectible')].find(x=>x.textContent.trim()===item.emoji);
+          if(el) el.click();
+        };
+        itemsGrid.appendChild(card);
       });
     }
 
-    document.querySelectorAll('[data-hair-style]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        setActive('[data-hair-style]', 'hairStyle', btn.dataset.hairStyle);
-        updateHairStyle(btn.dataset.hairStyle);
+    function renderDress(){
+      sceneBg.innerHTML = `<div class="closet"></div>${createBabySVG()}<div class="dropHint">Chạm đồ để thay cho bé 👗</div>`;
+      dressItems.forEach(item=>{
+        const card = document.createElement('button');
+        card.className = 'item' + (state.selected===item.id ? ' selected' : '');
+        card.innerHTML = `<div class="emoji">${item.emoji}</div>`;
+        card.onclick = (e)=>{
+          state.selected = item.id;
+          if(item.id==='pink' || item.id==='blue' || item.id==='yellow') state.dress = item.id;
+          if(item.id==='bow') state.accessory = 'bow';
+          if(item.id==='crown') state.accessory = 'crown';
+          if(item.id==='shoes') state.accessory = 'shoes';
+          state.stars += 1;
+          updateScore();
+          soundMagic();
+          sparkle(e.clientX - stage.getBoundingClientRect().left, e.clientY - stage.getBoundingClientRect().top, item.emoji);
+          renderDress();
+          showToast('Bé mặc đẹp rồi!');
+        };
+        itemsGrid.appendChild(card);
       });
-    });
+    }
 
-    document.querySelectorAll('[data-hair-color]').forEach(btn => {
-      btn.addEventListener('click', () => updateHairColor(btn.dataset.hairColor));
-    });
-
-    document.querySelectorAll('[data-dress-color]').forEach(btn => {
-      btn.addEventListener('click', () => updateDressColor(btn.dataset.dressColor));
-    });
-
-    document.querySelectorAll('[data-lip-color]').forEach(btn => {
-      btn.addEventListener('click', () => updateLipColor(btn.dataset.lipColor));
-    });
-
-    document.querySelectorAll('[data-acc]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        setActive('[data-acc]', 'acc', btn.dataset.acc);
-        updateAccessory(btn.dataset.acc);
+    function renderMakeup(){
+      sceneBg.innerHTML = `<div class="mirror"></div>${createBabySVG()}<div class="dropHint">Chạm son và má hồng cho bé 💄</div>`;
+      makeupItems.forEach(item=>{
+        const card = document.createElement('button');
+        card.className = 'item' + (state.selected===item.id ? ' selected' : '');
+        card.innerHTML = `<div class="emoji">${item.emoji}</div>`;
+        card.onclick = (e)=>{
+          state.selected = item.id;
+          if(item.id==='lip1') state.lipstick = '#ff5b8c';
+          if(item.id==='lip2') state.lipstick = '#ff2d55';
+          if(item.id==='blush') state.blush = 0.9;
+          if(item.id==='powder') state.blush = 0.35;
+          if(item.id==='shine') state.stars += 2;
+          if(item.id==='star') state.stars += 1;
+          state.stars += 1;
+          updateScore();
+          soundMagic();
+          sparkle(e.clientX - stage.getBoundingClientRect().left, e.clientY - stage.getBoundingClientRect().top, e.currentTarget.textContent.trim());
+          renderMakeup();
+          showToast('Xinh quá!');
+        };
+        itemsGrid.appendChild(card);
       });
-    });
+    }
 
-    document.getElementById('randomBtn').addEventListener('click', () => {
-      const hairStyles = ['short', 'long', 'bangs'];
-      const hairColors = ['#5c3a2b', '#f4b183', '#2f2a68', '#ff72a8'];
-      const dressColors = ['#ff8fc2', '#8fd3ff', '#c9a0ff', '#ffe27a'];
-      const lipColors = ['#ff7aa5', '#ff4d6d', '#c94f7c', '#ff9eb8'];
-      const accs = ['none', 'bow', 'crown', 'glasses'];
+    function renderHair(){
+      sceneBg.innerHTML = `${createBabySVG()}<div class="dropHint">Chạm lược và màu tóc cho bé 💇</div>`;
+      hairItems.forEach(item=>{
+        const card = document.createElement('button');
+        card.className = 'item' + (state.selected===item.id ? ' selected' : '');
+        card.innerHTML = `<div class="emoji">${item.emoji}</div>`;
+        card.onclick = (e)=>{
+          state.selected = item.id;
+          if(item.id==='brown') state.hair = 'brown';
+          if(item.id==='black') state.hair = 'black';
+          if(item.id==='gold') state.hair = 'gold';
+          if(item.id==='brush') state.stars += 2;
+          if(item.id==='curl') state.stars += 1;
+          if(item.id==='bowhair') state.accessory = 'bow';
+          state.stars += 1;
+          updateScore();
+          soundSwipe();
+          sparkle(e.clientX - stage.getBoundingClientRect().left, e.clientY - stage.getBoundingClientRect().top, e.currentTarget.textContent.trim());
+          renderHair();
+          showToast('Tóc bé đẹp rồi!');
+        };
+        itemsGrid.appendChild(card);
+      });
+    }
 
-      const random = (arr) => arr[Math.floor(Math.random() * arr.length)];
-      const hs = random(hairStyles);
-      const hc = random(hairColors);
-      const dc = random(dressColors);
-      const lc = random(lipColors);
-      const ac = random(accs);
+    document.querySelectorAll('[data-start]').forEach(btn=>btn.onclick=()=>{ switchScreen('play'); setMode(btn.dataset.start); ensureAudio(); soundDone(); });
+    document.getElementById('startBtn').onclick = ()=>{ switchScreen('play'); setMode('shop'); ensureAudio(); soundDone(); };
+    document.querySelectorAll('.iconBtn').forEach(btn=>btn.onclick=()=>setMode(btn.dataset.mode));
+    document.getElementById('homeBtn').onclick = ()=>{ switchScreen('home'); soundSwipe(); };
+    document.getElementById('finishBtn').onclick = ()=>{ state.stars += 5; updateScore(); soundDone(); showToast('Hoàn thành rồi!'); };
+    document.getElementById('voiceBtn').onclick = ()=>{
+      state.voice = !state.voice;
+      document.getElementById('voiceBtn').textContent = state.voice ? '🔊 Bật âm thanh' : '🔇 Tắt âm thanh';
+      if(state.voice){ ensureAudio(); soundDone(); }
+    };
 
-      updateHairStyle(hs);
-      updateHairColor(hc);
-      updateDressColor(dc);
-      updateLipColor(lc);
-      updateAccessory(ac);
-      setActive('[data-hair-style]', 'hairStyle', hs);
-      setActive('[data-acc]', 'acc', ac);
-      messageEl.textContent = 'Bé đã nhận được một bộ trang điểm ngẫu nhiên thật dễ thương!';
-    });
+    ['click','touchstart'].forEach(evt=>document.body.addEventListener(evt, ()=>{ if(state.voice) ensureAudio(); }, {once:true}));
 
-    document.getElementById('resetBtn').addEventListener('click', () => {
-      updateHairStyle('short');
-      updateHairColor('#5c3a2b');
-      updateDressColor('#ff8fc2');
-      updateLipColor('#ff7aa5');
-      updateAccessory('none');
-      setActive('[data-hair-style]', 'hairStyle', 'short');
-      setActive('[data-acc]', 'acc', 'none');
-      messageEl.textContent = 'Bé đã làm lại từ đầu. Cùng tạo một phong cách mới nhé!';
-    });
-
-    updateHairStyle(state.hairStyle);
-    updateHairColor(state.hairColor);
-    updateDressColor(state.dressColor);
-    updateLipColor(state.lipColor);
-    updateAccessory(state.accessory);
+    updateScore();
+    setMode('shop');
+    switchScreen('home');
   </script>
 </body>
 </html>
